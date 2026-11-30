@@ -2,9 +2,9 @@
 // workflow's actions current. It replaces Dependabot, which split minors into
 // production and development groups and left digests and pnpm itself out.
 //
-// Routine bumps (minor, patch, digest) arrive together in one PR a week.
-// Majors stay one PR each: a Vue, Vuetify or Vite major usually needs code
-// changes and is tested and reverted on its own.
+// Routine bumps (minor, patch, digest, lock file maintenance) arrive together
+// in one PR. Majors stay one PR each: a Vue, Vuetify or Vite major
+// usually needs code changes and is tested and reverted on its own.
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   // best-practices adds, on top of config:recommended: actions and Docker
@@ -13,12 +13,12 @@
   // migration PRs and abandoned-package warnings on the dashboard.
   extends: ["config:best-practices"],
   timezone: "Europe/Paris",
-  schedule: ["* 7-12 * * 6"],
+  schedule: ["* 7-12 1 * *"],
   labels: ["dependencies"],
   semanticCommits: "enabled",
   semanticCommitType: "chore",
   semanticCommitScope: "deps",
-  // Security PRs already skip the Saturday schedule and the release-age
+  // Security PRs already skip the schedule and the release-age
   // wait. OSV adds a second advisory source next to GitHub's, which often
   // lists a fix first. Still flagged experimental upstream (#20542).
   osvVulnerabilityAlerts: true,
@@ -26,16 +26,18 @@
   // did, so package.json still says which version is installed.
   rangeStrategy: "bump",
   // Lock file maintenance refreshes transitive dependencies, which nothing
-  // else bumps. It runs in the same Saturday window, not the preset's
-  // Monday; pnpm applies its own one-day minimumReleaseAge to it.
+  // else bumps. The best-practices preset pins it to early Monday weekly;
+  // this override moves it into the same monthly window as the schedule,
+  // and the routine group below merges it into the same PR. pnpm applies
+  // its own one-day minimumReleaseAge to it.
   lockFileMaintenance: {
-    schedule: ["* 7-12 * * 6"],
+    schedule: ["* 7-12 1 * *"],
   },
   packageRules: [
     {
       groupName: "routine updates",
       groupSlug: "routine",
-      matchUpdateTypes: ["minor", "patch", "digest"],
+      matchUpdateTypes: ["minor", "patch", "digest", "lockFileMaintenance"],
     },
   ],
   customManagers: [

@@ -39,7 +39,7 @@
 		"@biomejs/biome": "2.6.9",
 		"@types/node": "26.6.11",
 		"@vitejs/plugin-vue": "6.0.11",
-		"sass": "1.108.2",
+		"sass": "2.3.0",
 		"typescript": "6.0.3",
 		"vite": "8.4.0",
 		"vite-plugin-vuetify": "2.1.3",
